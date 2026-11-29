@@ -1,0 +1,29 @@
+name: Build MeteorEvent
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Plugin bauen
+        run: mvn -B package
+
+      - name: JAR hochladen
+        uses: actions/upload-artifact@v5
+        with:
+          name: MeteorEvent
+          path: target/*.jar
+          if-no-files-found: error
