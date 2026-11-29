@@ -30,7 +30,7 @@ final class Fx {
     static void spawn(Particle p, Location l, int count, double dx, double dy, double dz, double speed) {
         if (p == null || l.getWorld() == null) return;
         try {
-            l.getWorld().spawnParticle(p, l, count, dx, dy, dz, speed, null, true);
+            l.getWorld().spawnParticle(p, l, scaled(count), dx, dy, dz, speed, null, true);
         } catch (IllegalArgumentException ignored) {
             // Partikel braucht Zusatzdaten - dann einfach überspringen
         }
@@ -40,9 +40,20 @@ final class Fx {
     static void spawnNear(Particle p, Location l, int count, double dx, double dy, double dz, double speed) {
         if (p == null || l.getWorld() == null) return;
         try {
-            l.getWorld().spawnParticle(p, l, count, dx, dy, dz, speed);
+            l.getWorld().spawnParticle(p, l, scaled(count), dx, dy, dz, speed);
         } catch (IllegalArgumentException ignored) {
         }
+    }
+
+    private static double scale = 0.4;
+
+    /** Faktor für alle Partikelmengen (0.1 - 1.0), aus performance.particle-scale. */
+    static void reloadScale(MeteorEvent plugin) {
+        scale = Math.max(0.05, Math.min(1.0, plugin.getConfig().getDouble("performance.particle-scale", 0.4)));
+    }
+
+    private static int scaled(int count) {
+        return count <= 0 ? 0 : Math.max(1, (int) Math.round(count * scale));
     }
 
     static String sound(MeteorEvent plugin, String key) {

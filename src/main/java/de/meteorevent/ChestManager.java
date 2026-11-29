@@ -217,7 +217,7 @@ public final class ChestManager implements Listener {
             Particle beam = Fx.particle(plugin, "particle-beam", "END_ROD");
             int height = Math.max(5, Math.min(120, plugin.getConfig().getInt("chest.beam-height", 40)));
             Location base = c.location.clone().add(0.5, 1.0, 0.5);
-            for (int i = 0; i < height; i += 2) {
+            for (int i = 0; i < height; i += 4) {
                 Fx.spawn(beam, base.clone().add(0, i, 0), 1, 0.05, 0.0, 0.05, 0.0);
             }
         }

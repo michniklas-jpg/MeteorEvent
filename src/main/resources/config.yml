@@ -20,7 +20,7 @@ event:
   warning-seconds: 45      # Vorwarnung zwischen Ankündigung und Anflug
   flight-seconds: 8
   flight-height: 150
-  flight-offset: 110       # horizontale Anflugstrecke
+  flight-offset: 64        # horizontale Anflugstrecke
   rock-size: 3.5
 
 announce:
@@ -39,6 +39,10 @@ chest:
   lifetime-minutes: 15
   beam: true               # Lichtsäule aus Partikeln
   beam-height: 40
+
+performance:
+  prefer-generated-chunks: true   # Einschlag bevorzugt schon erkundete Gebiete (spart Chunk-Generierung)
+  particle-scale: 0.4      # 0.1 - 1.0, senkt ALLE Partikelmengen (bei Lag kleiner stellen)
 
 effects:
   particle-trail: FLAME

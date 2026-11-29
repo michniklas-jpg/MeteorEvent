@@ -59,6 +59,7 @@ public final class MeteorEvent extends JavaPlugin implements TabExecutor {
         saveDefaultConfig();
         stateFile = new File(getDataFolder(), "state.yml");
 
+        Fx.reloadScale(this);
         loot = new LootManager(this);
         loot.reload();
         chests = new ChestManager(this);
@@ -315,6 +316,7 @@ public final class MeteorEvent extends JavaPlugin implements TabExecutor {
                     return true;
                 }
                 reloadConfig();
+                Fx.reloadScale(this);
                 loot.reload();
                 scheduleAt(nextEventAt > System.currentTimeMillis() ? nextEventAt : System.currentTimeMillis() + randomIntervalMs());
                 sender.sendMessage(msg("reload-done"));

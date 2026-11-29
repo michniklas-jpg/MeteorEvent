@@ -106,6 +106,13 @@ final class MeteorSequence {
             return;
         }
 
+        // Erst bereits erzeugte Chunks bevorzugen: neue Chunks zu generieren kostet TPS
+        boolean preferGenerated = plugin.getConfig().getBoolean("performance.prefer-generated-chunks", true);
+        if (preferGenerated && attempt < maxAttempts - 3 && !world.isChunkGenerated(x >> 4, z >> 4)) {
+            pick(attempt + 1);
+            return;
+        }
+
         world.getChunkAtAsync(x >> 4, z >> 4, true).whenComplete((chunk, error) -> sync(() -> {
             if (error != null || chunk == null) {
                 pick(attempt + 1);
@@ -128,7 +135,7 @@ final class MeteorSequence {
     // ------------------------------------------------------------------
 
     private void prepare() {
-        double offset = Math.max(30, plugin.getConfig().getDouble("event.flight-offset", 110));
+        double offset = Math.max(30, plugin.getConfig().getDouble("event.flight-offset", 64));
         double height = Math.max(60, plugin.getConfig().getDouble("event.flight-height", 150));
         double dir = random.nextDouble() * Math.PI * 2.0;
         double maxY = world.getMaxHeight() + 120.0;
@@ -141,22 +148,30 @@ final class MeteorSequence {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) wanted.add(key(centerChunkX + dx, centerChunkZ + dz));
         }
-        for (int i = 0; i <= 10; i++) {
-            double t = i / 10.0;
+        for (int i = 0; i <= 5; i++) {
+            double t = i / 5.0;
             int bx = (int) Math.floor(start.getX() + (target.getX() - start.getX()) * t);
             int bz = (int) Math.floor(start.getZ() + (target.getZ() - start.getZ()) * t);
             wanted.add(key(bx >> 4, bz >> 4));
         }
 
-        List<CompletableFuture<?>> futures = new ArrayList<>();
-        for (long k : wanted) {
-            int cx = (int) (k >> 32);
-            int cz = (int) k;
-            if (world.addPluginChunkTicket(cx, cz, plugin)) tickets.add(k);
-            futures.add(world.getChunkAtAsync(cx, cz, true));
+        // Chunks nacheinander laden (einer alle 3 Ticks), damit die TPS nicht einbrechen
+        List<Long> queue = new ArrayList<>(wanted);
+        for (long k : queue) {
+            if (world.addPluginChunkTicket((int) (k >> 32), (int) k, plugin)) tickets.add(k);
         }
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
-                .whenComplete((v, error) -> sync(this::announce));
+        loadNext(queue, 0);
+    }
+
+    private void loadNext(List<Long> queue, int index) {
+        if (cancelled) return;
+        if (index >= queue.size()) {
+            announce();
+            return;
+        }
+        long k = queue.get(index);
+        world.getChunkAtAsync((int) (k >> 32), (int) k, true).whenComplete((c, error) -> sync(() ->
+                Bukkit.getScheduler().runTaskLater(plugin, () -> loadNext(queue, index + 1), 3L)));
     }
 
     private static long key(int cx, int cz) {
