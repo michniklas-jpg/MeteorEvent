@@ -1,0 +1,217 @@
+# ============================================================
+#  MeteorEvent - Konfiguration  (Texte nutzen MiniMessage)
+# ============================================================
+
+schedule:
+  enabled: true
+  min-minutes: 30          # frühestens nach 30 Minuten
+  max-minutes: 60          # spätestens nach 60 Minuten
+  min-players: 1           # ohne genug Spieler wird später erneut versucht
+  retry-minutes: 5
+
+event:
+  world: world             # Welt, in der Meteore einschlagen (Overworld-Typ)
+  center-x: 0
+  center-z: 0
+  min-radius: 300          # Mindestabstand zum Zentrum
+  max-radius: 3000         # wird automatisch auf die Weltgrenze begrenzt
+  min-spawn-distance: 250  # Abstand zum Weltspawn
+  pick-attempts: 12
+  warning-seconds: 45      # Vorwarnung zwischen Ankündigung und Anflug
+  flight-seconds: 8
+  flight-height: 150
+  flight-offset: 110       # horizontale Anflugstrecke
+  rock-size: 3.5
+
+announce:
+  coordinates: APPROX      # APPROX (gerundet), EXACT, NONE
+  approx-round: 100
+
+impact:
+  crater-radius: 4         # 2 - 8
+  crater-depth: 3          # 1 - 6
+  damage: 4.0              # Schaden in Herzhälften (0 = aus)
+  damage-radius: 8.0
+
+chest:
+  material: ENDER_CHEST
+  core-block: MAGMA_BLOCK
+  lifetime-minutes: 15
+  beam: true               # Lichtsäule aus Partikeln
+  beam-height: 40
+
+effects:
+  particle-trail: FLAME
+  particle-smoke: LARGE_SMOKE
+  particle-lava: LAVA
+  particle-explosion: EXPLOSION_EMITTER
+  particle-shockwave: CLOUD
+  particle-beam: END_ROD
+
+sounds:
+  announce: block.beacon.activate
+  flight-start: entity.ender_dragon.growl
+  flight: entity.firework_rocket.launch
+  impact: entity.generic.explode
+  thunder: entity.lightning_bolt.thunder
+  loot-open: block.ender_chest.open
+  loot-rare: ui.toast.challenge_complete
+  expire: block.fire.extinguish
+
+loot:
+  min-items: 5
+  max-items: 14
+  # chance in Prozent je Eintrag, min/max = Menge. broadcast = Meldung im Chat.
+  # Entweder "material" (normales Item) oder "custom" (Item aus dem Bereich "items").
+  entries:
+    diamond:
+      material: DIAMOND
+      chance: 85
+      min: 2
+      max: 6
+    emerald:
+      material: EMERALD
+      chance: 90
+      min: 4
+      max: 12
+    netherite_scrap:
+      material: NETHERITE_SCRAP
+      chance: 35
+      min: 1
+      max: 3
+    netherite_ingot:
+      material: NETHERITE_INGOT
+      chance: 7
+      min: 1
+      max: 1
+      broadcast: true
+    gold:
+      material: GOLD_INGOT
+      chance: 70
+      min: 6
+      max: 16
+    golden_apple:
+      material: GOLDEN_APPLE
+      chance: 30
+      min: 1
+      max: 3
+    fragment:
+      custom: meteor_fragment
+      chance: 100
+      min: 2
+      max: 5
+    core:
+      custom: meteor_core
+      chance: 12
+      min: 1
+      max: 1
+      broadcast: true
+    blade:
+      custom: meteor_blade
+      chance: 4
+      min: 1
+      max: 1
+      broadcast: true
+    pickaxe:
+      custom: meteor_pickaxe
+      chance: 5
+      min: 1
+      max: 1
+      broadcast: true
+    axe:
+      custom: meteor_axe
+      chance: 4
+      min: 1
+      max: 1
+      broadcast: true
+
+# Custom-Items. ability: IGNITE (setzt Ziele in Brand) oder SHOCK (Blitz-Effekt + Extraschaden, 15 %)
+items:
+  meteor_fragment:
+    material: AMETHYST_SHARD
+    name: "<gradient:#ff7a18:#ffcf40>Meteor-Fragment</gradient>"
+    lore:
+      - "<gray>Ein glühender Splitter aus dem All."
+      - "<dark_gray>Selten und begehrt."
+    glow: true
+  meteor_core:
+    material: ECHO_SHARD
+    name: "<gradient:#ff4d4d:#ffcf40><bold>Meteor-Kern</bold></gradient>"
+    lore:
+      - "<gray>Das pulsierende Herz eines Meteors."
+      - "<dark_gray>Extrem selten."
+    glow: true
+  meteor_blade:
+    material: NETHERITE_SWORD
+    name: "<gradient:#ff7a18:#ffcf40><bold>Meteor-Klinge</bold></gradient>"
+    lore:
+      - "<gray>Geschmiedet im Einschlag."
+      - "<gold>Fähigkeit: <white>Setzt Gegner in Brand"
+    enchants:
+      sharpness: 6
+      fire_aspect: 2
+      looting: 3
+      sweeping_edge: 3
+      unbreaking: 4
+    ability: IGNITE
+    ability-seconds: 5
+  meteor_pickaxe:
+    material: NETHERITE_PICKAXE
+    name: "<gradient:#ff7a18:#ffcf40><bold>Meteor-Spitzhacke</bold></gradient>"
+    lore:
+      - "<gray>Schmilzt sich durch jeden Stein."
+    enchants:
+      efficiency: 7
+      fortune: 4
+      unbreaking: 4
+  meteor_axe:
+    material: NETHERITE_AXE
+    name: "<gradient:#ff7a18:#ffcf40><bold>Meteor-Axt</bold></gradient>"
+    lore:
+      - "<gray>Fällt Bäume und Gegner."
+      - "<gold>Fähigkeit: <white>Blitzschlag (15 %)"
+    enchants:
+      efficiency: 7
+      sharpness: 5
+      unbreaking: 4
+    ability: SHOCK
+
+hologram:
+  lines:
+    - "<gradient:#ff7a18:#ffcf40><bold>☄ Meteor-Kiste</bold></gradient>"
+    - "<gray>Verschwindet in <white><time></white>"
+    - "<dark_gray>Bereits geplündert: <white><looted></white>"
+
+messages:
+  prefix: "<gradient:#ff7a18:#ffcf40><bold>☄ Meteor</bold></gradient> <dark_gray>»</dark_gray> "
+  announce: "<prefix><yellow>Ein <gold><bold>Meteor</bold></gold> nähert sich <white><world></white>! Einschlag in <gold><seconds> Sekunden</gold> bei <white><coords></white>."
+  announce-title: "<gradient:#ff7a18:#ffcf40><bold>☄ METEOR ☄</bold></gradient>"
+  announce-subtitle: "<gray>Einschlag bei <white><coords></white>"
+  bossbar-countdown: "<gold><bold>☄ Meteor-Einschlag in <time></bold>"
+  bossbar-flight: "<red><bold>☄ METEOR IM ANFLUG!</bold>"
+  flight-start: "<prefix><red>Der Meteor stürzt vom Himmel! Sucht Deckung!"
+  impact: "<prefix><gold>Der Meteor ist eingeschlagen<gray> bei <white><coords></white><gray>! Die Meteor-Kiste bleibt <green><minutes> Minuten</green> offen. Kompass: <white>/meteor track</white>"
+  impact-title: "<gradient:#ff4d4d:#ffcf40><bold>☄ EINSCHLAG ☄</bold></gradient>"
+  impact-subtitle: "<gray>Findet die Meteor-Kiste!"
+  chest-expired: "<prefix><gray>Die Meteor-Kiste ist erloschen."
+  already-looted: "<prefix><red>Du hast diese Meteor-Kiste bereits geplündert."
+  loot-title: "<gradient:#ff7a18:#ffcf40>☄ Meteor-Beute</gradient>"
+  rare-drop: "<prefix><white><player></white> <gray>hat</gray> <item> <gray>aus der Meteor-Kiste gezogen!"
+  status-active: "<prefix><yellow>Meteor-Kiste in <white><world></white> bei <white><coords></white> <gray>(noch <white><time></white>)"
+  status-incoming: "<prefix><yellow>Ein Meteor ist gerade im Anflug."
+  status-none: "<prefix><gray>Aktuell gibt es keinen Meteor."
+  status-next: "<prefix><gray>Nächstes Event in <white><time></white> <dark_gray>(min:sek)"
+  track-none: "<prefix><red>Es gibt keine Meteor-Kiste zum Orten."
+  track-other-world: "<prefix><red>Die Kiste liegt in der Welt <white><world></white>."
+  track-set: "<prefix><green>Dein Kompass zeigt jetzt auf <white><coords></white>."
+  no-permission: "<prefix><red>Dafür fehlt dir die Berechtigung."
+  only-player: "<prefix><red>Nur für Spieler."
+  world-not-found: "<prefix><red>Welt <white><world></white> nicht gefunden."
+  started: "<prefix><green>Meteor-Event gestartet."
+  start-failed: "<prefix><red>Start nicht möglich (läuft schon oder Welt ungültig)."
+  stopped: "<prefix><yellow>Meteor-Event gestoppt."
+  reload-done: "<prefix><green>Konfiguration neu geladen."
+  give-usage: "<prefix><red>/meteor give [Item] [Spieler] [Menge]"
+  player-not-found: "<prefix><red>Spieler nicht gefunden."
+  unknown-item: "<prefix><red>Unbekanntes Item: <white><item>"
+  give-done: "<prefix><green><item> an <white><player></white> gegeben."

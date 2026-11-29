@@ -1,0 +1,21 @@
+name: MeteorEvent
+version: 1.0.0
+main: de.meteorevent.MeteorEvent
+api-version: '26.3'
+author: Claude
+description: Zufälliges Meteor-Event mit Meteor-Kiste und Custom-Loot
+commands:
+  meteor:
+    description: Meteor-Event Befehle
+    usage: /meteor [info|track|start|stop|reload|give]
+    aliases: [meteorevent]
+permissions:
+  meteor.use:
+    description: Info und Kompass
+    default: true
+  meteor.loot:
+    description: Meteor-Kiste looten
+    default: true
+  meteor.admin:
+    description: Meteor-Admin-Befehle
+    default: op
