@@ -176,6 +176,21 @@ items:
       unbreaking: 4
     ability: SHOCK
 
+# Handwerkstisch-Rezepte (ohne feste Form): Basis-Item + Fragmente + Kerne
+recipes:
+  meteor_blade:
+    base: NETHERITE_SWORD
+    fragments: 4
+    cores: 1
+  meteor_pickaxe:
+    base: NETHERITE_PICKAXE
+    fragments: 4
+    cores: 1
+  meteor_axe:
+    base: NETHERITE_AXE
+    fragments: 4
+    cores: 1
+
 hologram:
   lines:
     - "<gradient:#ff7a18:#ffcf40><bold>☄ Meteor-Kiste</bold></gradient>"

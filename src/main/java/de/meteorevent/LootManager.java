@@ -13,7 +13,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -50,6 +53,41 @@ public final class LootManager implements Listener {
     LootManager(MeteorEvent plugin) {
         this.plugin = plugin;
         this.idKey = new NamespacedKey(plugin, "meteor_item");
+    }
+
+    private final List<NamespacedKey> recipeKeys = new ArrayList<>();
+
+    public void unregisterRecipes() {
+        for (NamespacedKey k : recipeKeys) Bukkit.removeRecipe(k);
+        recipeKeys.clear();
+    }
+
+    private void registerRecipes() {
+        unregisterRecipes();
+        ConfigurationSection rs = plugin.getConfig().getConfigurationSection("recipes");
+        if (rs == null) return;
+        ItemStack fragment = createCustom("meteor_fragment", 1);
+        ItemStack core = createCustom("meteor_core", 1);
+        for (String id : rs.getKeys(false)) {
+            ConfigurationSection s = rs.getConfigurationSection(id);
+            if (s == null) continue;
+            ItemStack result = createCustom(id, 1);
+            Material base = Material.matchMaterial(s.getString("base", ""));
+            int frags = Math.max(0, s.getInt("fragments", 4));
+            int cores = Math.max(0, s.getInt("cores", 1));
+            if (result == null || base == null || (frags > 0 && fragment == null)
+                    || (cores > 0 && core == null) || 1 + frags + cores > 9) {
+                plugin.getLogger().warning("Rezept '" + id + "' ist ungültig und wird übersprungen.");
+                continue;
+            }
+            NamespacedKey key = new NamespacedKey(plugin, "recipe_" + id.toLowerCase());
+            ShapelessRecipe recipe = new ShapelessRecipe(key, result);
+            recipe.addIngredient(base);
+            for (int i = 0; i < frags; i++) recipe.addIngredient(new RecipeChoice.ExactChoice(fragment));
+            for (int i = 0; i < cores; i++) recipe.addIngredient(new RecipeChoice.ExactChoice(core));
+            Bukkit.removeRecipe(key);
+            if (Bukkit.addRecipe(recipe)) recipeKeys.add(key);
+        }
     }
 
     public void reload() {
@@ -106,6 +144,7 @@ public final class LootManager implements Listener {
         }
         // seltene Einträge zuerst, damit sie bei der Obergrenze nie herausfallen
         entries.sort(Comparator.comparingDouble(Entry::chance));
+        registerRecipes();
     }
 
     public Set<String> customIds() {

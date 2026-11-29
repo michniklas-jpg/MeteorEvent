@@ -94,6 +94,7 @@ public final class MeteorEvent extends JavaPlugin implements TabExecutor {
         if (scheduleTask != null) scheduleTask.cancel();
         if (running != null) running.cancelNow();
         if (chests != null) chests.removeAll(false);
+        if (loot != null) loot.unregisterRecipes();
     }
 
     public LootManager loot() {
